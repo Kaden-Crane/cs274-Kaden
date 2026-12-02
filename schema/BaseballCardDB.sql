@@ -72,7 +72,7 @@ CREATE TABLE Orders (
         ON UPDATE CASCADE,
 
     CONSTRAINT chk_OrderStatus
-        CHECK (OrderStatus IN ('Pending', 'Shipped', 'Delivered'))
+        CHECK (OrderStatus IN ('Cancelled', 'Pending', 'Shipped', 'Delivered'))
 );
 
 -- CHILD TABLE: Payment
@@ -88,7 +88,7 @@ CREATE TABLE Payment (
     ON DELETE RESTRICT
     ON UPDATE CASCADE,
   CONSTRAINT chk_PaymentStatus 
-    CHECK (PaymentStatus IN ('Pending', 'Denied', 'Approved'))
+    CHECK (PaymentStatus IN ('Pending', 'Declined', 'Approved'))
 );
 
 -- LINKING TABLE: OrderItems
