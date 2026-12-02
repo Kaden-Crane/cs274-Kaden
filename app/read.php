@@ -84,7 +84,11 @@ tr:nth-child(even) {
 </head>
 
 <body>
+<h1>Customer List</h1>
 
+<p>
+    <a href="insert.php">Add New Customer</a>
+</p>
 <h1>Customer Order History</h1>
 <p>Showing all customer orders with payment details.</p>
 
