@@ -80,7 +80,9 @@ if (isset($_POST['submit_customer'])) {
     }
 }
 ?><h1>Add Customer</h1>
-
+<p>
+    <a href="read.php">View Customer List</a>
+</p>
 <?php if (!empty($errors)): ?>
 <ul>
     <?php foreach ($errors as $e): ?>
