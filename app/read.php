@@ -1,36 +1,31 @@
 <?php
+// ── 1. Connect ──────────────────────────────────────────────
 require __DIR__ . '/db.php';
 
-try {
-    $stmt = $pdo->prepare("
-        SELECT
-            c.FirstName,
-            c.LastName,
-            o.OrderDate,
-            o.OrderStatus,
-            br.BrandName,
-            s.SeriesName
+// ── 2. Query ────────────────────────────────────────────────
+// Customer Orders with Payment Details
+$sql = 'SELECT c.FirstName,
+               c.LastName,
+               o.OrderDate,
+               o.OrderStatus,
+               p.PaymentMethod,
+               p.Amount,
+               p.PaymentStatus
         FROM Customers c
         INNER JOIN Orders o
             ON c.CustomerID = o.CustomerID
-        INNER JOIN OrderItems oi
-            ON o.OrderID = oi.OrderID
-        INNER JOIN Box b
-            ON oi.BoxID = b.BoxID
-        INNER JOIN Brand br
-            ON b.BrandID = br.BrandID
-        INNER JOIN Series s
-            ON b.SeriesID = s.SeriesID
-        ORDER BY o.OrderDate DESC
-    ");
+        INNER JOIN Payment p
+            ON o.OrderID = p.OrderID
+        ORDER BY o.OrderDate DESC';
 
+try {
+    $stmt = $pdo->prepare($sql);
     $stmt->execute();
-    $rows = $stmt->fetchAll();
-
+    $orders = $stmt->fetchAll();
 } catch (PDOException $e) {
     error_log($e->getMessage());
-    $rows = [];
-    $err = 'DB error.';
+    $orders = [];
+    $error = 'Could not load order history. Please try again.';
 }
 ?>
 
@@ -38,22 +33,29 @@ try {
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Orders | Baseball Card Shop</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order History | Baseball Card Shop</title>
 
 <style>
 body {
-    font-family: Arial;
+    font-family: Arial, sans-serif;
     margin: 2rem;
+    color: #333;
+}
+
+h1 {
+    color: #1b5e20;
 }
 
 table {
     border-collapse: collapse;
     width: 100%;
+    margin-top: 1rem;
 }
 
 th {
-    background: #065a82;
-    color: #fff;
+    background: #0d47a1;
+    color: white;
     padding: .5rem 1rem;
     text-align: left;
 }
@@ -66,38 +68,74 @@ td {
 tr:nth-child(even) {
     background: #f5f5f5;
 }
-</style>
 
+.no-results {
+    color: #888;
+    font-style: italic;
+    margin-top: 1rem;
+}
+
+.error {
+    color: #c0392b;
+    background: #fdf2f2;
+    padding: .75rem;
+}
+</style>
 </head>
+
 <body>
 
-<h1>Order History</h1>
+<h1>Customer Order History</h1>
+<p>Showing all customer orders with payment details.</p>
 
-<?php if (isset($err)): ?>
-    <p style="color:red"><?= htmlspecialchars($err) ?></p>
+<?php if (isset($error)): ?>
+    <p class="error"><?= htmlspecialchars($error) ?></p>
 
-<?php elseif (empty($rows)): ?>
-    <p>No orders found.</p>
+<?php elseif (empty($orders)): ?>
+    <p class="no-results">No orders found.</p>
 
 <?php else: ?>
-
-    <p><?= count($rows) ?> record(s) found.</p>
+    <p><?= count($orders) ?> order(s) found.</p>
 
     <table>
         <thead>
             <tr>
                 <th>Customer</th>
-                <th>Brand</th>
-                <th>Series</th>
                 <th>Order Date</th>
-                <th>Status</th>
+                <th>Order Status</th>
+                <th>Payment Method</th>
+                <th>Amount</th>
+                <th>Payment Status</th>
             </tr>
         </thead>
 
         <tbody>
-        <?php foreach ($rows as $r): ?>
-            <tr>
-                <td><?= htmlspecialchars($r['FirstName'] . ' ' . $r['LastName']) ?></td>
-                <td><?= htmlspecialchars($r['BrandName']) ?></td>
-                <td><?= htmlspecialchars($r['SeriesName']) ?></td>
-                <td><?= htmlspecialchars($r['
+            <?php foreach ($orders as $row): ?>
+                <tr>
+                    <td>
+                        <?= htmlspecialchars($row['FirstName'] . ' ' . $row['LastName']) ?>
+                    </td>
+                    <td>
+                        <?= htmlspecialchars($row['OrderDate']) ?>
+                    </td>
+                    <td>
+                        <?= htmlspecialchars($row['OrderStatus']) ?>
+                    </td>
+                    <td>
+                        <?= htmlspecialchars($row['PaymentMethod']) ?>
+                    </td>
+                    <td>
+                        $<?= htmlspecialchars(number_format($row['Amount'], 2)) ?>
+                    </td>
+                    <td>
+                        <?= htmlspecialchars($row['PaymentStatus']) ?>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+
+<?php endif; ?>
+
+</body>
+</html>
