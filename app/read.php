@@ -3,6 +3,28 @@
 require __DIR__ . '/db.php';
 
 // ── 2. Query ────────────────────────────────────────────────
+// Customer List Query
+$customerSql = "
+    SELECT
+        CustomerID,
+        FirstName,
+        LastName,
+        Email,
+        Phone,
+        City,
+        State
+    FROM Customers
+    ORDER BY LastName, FirstName
+";
+
+try {
+    $customerStmt = $pdo->prepare($customerSql);
+    $customerStmt->execute();
+    $customers = $customerStmt->fetchAll();
+} catch (PDOException $e) {
+    error_log($e->getMessage());
+    $customers = [];
+}
 // Customer Orders with Payment Details
 $sql = 'SELECT c.FirstName,
                c.LastName,
@@ -90,6 +112,56 @@ tr:nth-child(even) {
     <a href="insert.php">Add New Customer</a>
 </p>
 <h1>Customer Order History</h1>
+<?php if (isset($_GET['added'])): ?>
+    <p style="color:green;">
+        Customer added successfully!
+    </p>
+<?php endif; ?>
+
+<?php if (!empty($customers)): ?>
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Customer Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Location</th>
+        </tr>
+    </thead>
+
+    <tbody>
+    <?php foreach ($customers as $customer): ?>
+        <tr>
+            <td><?= htmlspecialchars($customer['CustomerID']) ?></td>
+
+            <td>
+                <?= htmlspecialchars(
+                    $customer['FirstName'] . ' ' .
+                    $customer['LastName']
+                ) ?>
+            </td>
+
+            <td><?= htmlspecialchars($customer['Email']) ?></td>
+
+            <td><?= htmlspecialchars($customer['Phone']) ?></td>
+
+            <td>
+                <?= htmlspecialchars(
+                    $customer['City'] . ', ' .
+                    $customer['State']
+                ) ?>
+            </td>
+        </tr>
+    <?php endforeach; ?>
+    </tbody>
+</table>
+
+<?php else: ?>
+    <p class="no-results">No customers found.</p>
+<?php endif; ?>
+
+<hr>
 <p>Showing all customer orders with payment details.</p>
 
 <?php if (isset($error)): ?>
