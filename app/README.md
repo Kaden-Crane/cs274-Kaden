@@ -15,7 +15,7 @@ Box
 Brand
 Series
 
-- Retrieves order information
+- Retrieves customer and order information
 
 Customer first and last name
 Brand name of the card box
