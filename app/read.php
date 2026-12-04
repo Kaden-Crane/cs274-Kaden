@@ -56,7 +56,7 @@ try {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Order History | Baseball Card Shop</title>
+<title>Customers and Orders | Baseball Card Shop</title>
 
 <style>
 body {
@@ -111,7 +111,7 @@ tr:nth-child(even) {
 <p>
     <a href="insert.php">Add New Customer</a>
 </p>
-<h1>Customer Order History</h1>
+<h2>Customer Order History</h2>
 <?php if (isset($_GET['added'])): ?>
     <p style="color:green;">
         Customer added successfully!
